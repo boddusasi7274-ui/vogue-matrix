@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Fashion Brand | VogueMatrix</title>
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+
+  <div th:replace="~{fragments/navbar :: navbar('brands')}"></div>
+
+  <main class="main-content">
+    <div class="container">
+
+      <div class="page-header" style="justify-content:center;text-align:center;">
+        <div class="page-title-group">
+          <h1>Add New Clothing Brand</h1>
+          <p>Register a new designer label or apparel brand to your global catalog.</p>
+        </div>
+      </div>
+
+      <div class="card form-container">
+        <form th:action="@{/brands/save}" th:object="${brand}" method="post" id="form-add-brand">
+
+          <div class="form-group">
+            <label class="form-label" for="brandName">Brand Name *</label>
+            <input type="text" class="form-control" id="brandName" th:field="*{brandName}" placeholder="e.g. Balenciaga, Prada, Nike" required>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="country">Country of Origin *</label>
+              <input type="text" class="form-control" id="country" th:field="*{country}" placeholder="e.g. Italy, France, USA" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="status">Operational Status *</label>
+              <select class="form-select" id="status" th:field="*{status}">
+                <option value="ACTIVE">ACTIVE</option>
+                <option value="INACTIVE">INACTIVE</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="website">Official Website</label>
+            <input type="url" class="form-control" id="website" th:field="*{website}" maxlength="500" placeholder="https://www.example.com">
+          </div>
+
+          <div class="form-group">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+              <label class="form-label" for="description" style="margin-bottom:0;">Brand Description &amp; Heritage</label>
+              <small id="descCharCount" style="color:var(--text-muted);font-size:0.78rem;">Max 2,000 characters</small>
+            </div>
+            <textarea class="form-control" id="description" th:field="*{description}" rows="4" maxlength="2000" placeholder="Summary of brand identity, aesthetics, and collection lines..." oninput="document.getElementById('descCharCount').innerText = this.value.length + ' / 2000 characters'"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <a th:href="@{/brands}" class="btn btn-secondary" id="btn-cancel-brand">Cancel</a>
+            <button type="submit" class="btn btn-primary" id="btn-save-brand">Save Brand</button>
+          </div>
+
+        </form>
+      </div>
+
+    </div>
+  </main>
+
+  <div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

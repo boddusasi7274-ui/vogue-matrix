@@ -1,0 +1,93 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brand Catalog | VogueMatrix</title>
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+
+  <div th:replace="~{fragments/navbar :: navbar('brands')}"></div>
+
+  <main class="main-content">
+    <div class="container">
+
+      <div class="page-header">
+        <div class="page-title-group">
+          <h1>Fashion Brands</h1>
+          <p>Explore, manage, and curate designer brands and global apparel partnerships.</p>
+        </div>
+        <a th:href="@{/brands/new}" class="btn btn-primary" id="btn-add-new-brand">
+          + Add New Brand
+        </a>
+      </div>
+
+      <!-- Brands Table Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span>🏷️</span> All Registered Brands (<span th:text="${#lists.size(brands)}">0</span>)
+          </h2>
+        </div>
+
+        <div th:if="${#lists.isEmpty(brands)}" class="empty-state">
+          <div class="empty-state-icon">🏷️</div>
+          <h3>No Brands Found</h3>
+          <p>Start your fashion portfolio by adding your first clothing brand.</p>
+          <a th:href="@{/brands/new}" class="btn btn-primary">+ Add First Brand</a>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(brands)}" class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Brand Name</th>
+                <th>Country</th>
+                <th>Description</th>
+                <th>Official Website</th>
+                <th>Status</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="b : ${brands}">
+                <td style="font-weight:600;color:var(--primary);" th:text="'#' + ${b.id}">#1</td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <div class="brand-avatar" style="width:36px;height:36px;font-size:1rem;margin:0;" th:text="${#strings.substring(b.brandName,0,1)}">N</div>
+                    <strong style="font-size:1rem;color:#fff;" th:text="${b.brandName}">Nike</strong>
+                  </div>
+                </td>
+                <td>
+                  <span style="color:var(--text-main);" th:text="${b.country}">USA</span>
+                </td>
+                <td style="max-width:320px;color:var(--text-muted);font-size:0.88rem;" th:text="${b.description}">Description</td>
+                <td>
+                  <a th:href="${b.website}" target="_blank" style="color:var(--accent-cyan);text-decoration:underline;font-size:0.85rem;" th:text="${b.website}">website.com</a>
+                </td>
+                <td>
+                  <span th:if="${b.status == 'ACTIVE'}" class="badge badge-active">ACTIVE</span>
+                  <span th:unless="${b.status == 'ACTIVE'}" class="badge badge-inactive" th:text="${b.status}">INACTIVE</span>
+                </td>
+                <td style="text-align:right;">
+                  <div style="display:inline-flex;gap:0.5rem;">
+                    <a th:href="@{/brands/edit/{id}(id=${b.id})}" class="btn btn-secondary btn-sm" th:id="'btn-edit-brand-' + ${b.id}">Edit</a>
+                    <a th:href="@{/brands/delete/{id}(id=${b.id})}" class="btn btn-danger btn-sm" th:id="'btn-delete-brand-' + ${b.id}" onclick="return confirm('Are you sure you want to remove this brand?');">Delete</a>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

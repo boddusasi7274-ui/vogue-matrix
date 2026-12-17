@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | VogueMatrix Clothes Brand Management</title>
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <div th:replace="~{fragments/navbar :: navbar('home')}"></div>
+
+  <main class="main-content">
+    <div class="container">
+
+      <!-- Hero Section -->
+      <section class="hero-section">
+        <h1 class="hero-title">
+          Manage Global <span>Fashion Brands</span> &amp; Collections
+        </h1>
+        <p class="hero-subtitle">
+          An executive suite to orchestrate world-class apparel brands, live product catalogs, automated fulfillment tracking, and user access.
+        </p>
+        <div class="hero-cta">
+          <a th:href="@{/products/new}" class="btn btn-primary btn-lg" id="hero-btn-add-product">
+            + New Apparel Item
+          </a>
+          <a th:href="@{/brands}" class="btn btn-secondary btn-lg" id="hero-btn-view-brands">
+            Explore Brands
+          </a>
+        </div>
+      </section>
+
+      <!-- KPI Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon indigo">🏷️</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-total-brands" th:text="${totalBrands}">6</div>
+            <div class="stat-label">Active Brands</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon emerald">👕</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-total-products" th:text="${totalProducts}">10</div>
+            <div class="stat-label">Catalog Products</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon amber">📦</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-total-orders" th:text="${totalOrders}">4</div>
+            <div class="stat-label">Customer Orders</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon cyan">👥</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-total-users" th:text="${totalUsers}">4</div>
+            <div class="stat-label">Registered Accounts</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Action Strip (Admin Only: New Order removed) -->
+      <div class="quick-actions-strip">
+        <a th:href="@{/brands/new}" class="btn btn-secondary btn-sm" id="quick-add-brand">+ Add Brand</a>
+        <a th:href="@{/products/new}" class="btn btn-secondary btn-sm" id="quick-add-product">+ Add Product</a>
+        <a th:href="@{/users/new}" class="btn btn-secondary btn-sm" id="quick-add-user">+ Add User</a>
+        <a th:href="@{/h2-console}" target="_blank" class="btn btn-secondary btn-sm" id="quick-h2-console">H2 Console</a>
+      </div>
+
+      <!-- Main Dashboard Content (2 Columns / Sections) -->
+      <div style="display:grid;grid-template-columns:1fr;gap:2rem;">
+
+        <!-- Featured Brands Spotlight (Positioned First) -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span>✨</span> Featured Fashion Brands
+            </h2>
+            <a th:href="@{/brands}" class="btn btn-secondary btn-sm" id="btn-view-all-brands">Explore All Brands &rarr;</a>
+          </div>
+
+          <div class="brand-grid">
+            <div class="card brand-card" th:each="b : ${featuredBrands}" style="background:rgba(255,255,255,0.02);">
+              <div class="brand-card-top">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                  <div class="brand-avatar" th:text="${#strings.substring(b.brandName,0,1)}">N</div>
+                  <span class="badge badge-active" th:text="${b.status}">ACTIVE</span>
+                </div>
+                <h3 style="font-size:1.25rem;margin-bottom:0.35rem;" th:text="${b.brandName}">Nike</h3>
+                <p style="color:var(--text-subtle);font-size:0.82rem;margin-bottom:0.65rem;" th:text="'Origin: ' + ${b.country}">United States</p>
+                <p style="color:var(--text-muted);font-size:0.88rem;" th:text="${b.description}">Brand description goes here.</p>
+              </div>
+              <div class="brand-card-actions">
+                <a th:href="${b.website}" target="_blank" class="btn btn-secondary btn-sm" style="font-size:0.78rem;">Visit Site &#8599;</a>
+                <a th:href="@{/brands/edit/{id}(id=${b.id})}" class="btn btn-primary btn-sm" style="font-size:0.78rem;">Manage</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Orders Card (Positioned Second) -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span>📋</span> Recent Orders
+            </h2>
+            <a th:href="@{/orders}" class="btn btn-secondary btn-sm" id="btn-view-all-orders">View All Orders &rarr;</a>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Apparel Item</th>
+                  <th>Qty</th>
+                  <th>Total (INR)</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="order : ${recentOrders}">
+                  <td style="font-weight:600;color:var(--primary);" th:text="'#' + ${order.id}">#1</td>
+                  <td th:text="${order.customerName}">Marcus Vance</td>
+                  <td th:text="${order.productName}">Tech Fleece Hoodie</td>
+                  <td th:text="${order.quantity}">2</td>
+                  <td style="font-weight:600;" th:text="'₹' + ${#numbers.formatDecimal(order.price, 1, 'COMMA', 2, 'POINT')}">₹9,998.00</td>
+                  <td style="color:var(--text-muted);" th:text="${order.orderDate}">2026-09-18</td>
+                  <td>
+                    <span th:if="${order.status == 'DELIVERED'}" class="badge badge-delivered">Delivered</span>
+                    <span th:if="${order.status == 'SHIPPED'}" class="badge badge-shipped">Shipped</span>
+                    <span th:if="${order.status == 'PROCESSING'}" class="badge badge-processing">Processing</span>
+                    <span th:if="${order.status == 'PENDING'}" class="badge badge-pending">Pending</span>
+                    <span th:if="${order.status == 'CANCELLED'}" class="badge badge-cancelled">Cancelled</span>
+                  </td>
+                  <td>
+                    <a th:href="@{/orders/edit/{id}(id=${order.id})}" class="btn btn-secondary btn-sm" style="padding:0.25rem 0.6rem;font-size:0.75rem;">Edit</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

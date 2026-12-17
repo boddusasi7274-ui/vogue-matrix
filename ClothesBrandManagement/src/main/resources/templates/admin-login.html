@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Terminal | VogueMatrix</title>
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:2rem 1rem;">
+
+  <div class="card form-container" style="max-width:480px;width:100%;border-radius:var(--radius-lg);padding:2.25rem 2rem;border:1px solid rgba(99,102,241,0.25);box-shadow:0 15px 35px -10px rgba(99,102,241,0.2);position:relative;">
+
+    <!-- Top Accent Glow Line -->
+    <div style="position:absolute;top:0;left:0;right:0;height:4px;background:var(--primary-gradient);border-top-left-radius:var(--radius-lg);border-top-right-radius:var(--radius-lg);"></div>
+
+    <!-- Back to Welcome Navigation Link -->
+    <div style="text-align:left;margin-bottom:1.25rem;">
+      <a th:href="@{/}" id="link-admin-back-welcome" style="display:inline-flex;align-items:center;gap:0.4rem;color:var(--text-muted);font-size:0.88rem;text-decoration:none;transition:color var(--transition-fast);">
+        <span>&larr; Back to Welcome</span>
+      </a>
+    </div>
+
+    <!-- Header Section -->
+    <div style="text-align:center;margin-bottom:1.75rem;">
+      <div class="brand-logo" style="justify-content:center;margin-bottom:0.75rem;font-size:1.75rem;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:34px;height:34px;color:#818cf8;">
+          <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.38-1 1.72V7l8.28 5.52a2 2 0 0 1 .72 2.48l-.5 1A2 2 0 0 1 19.72 17H4.28a2 2 0 0 1-1.78-1l-.5-1a2 2 0 0 1 .72-2.48L11 7V5.72A2 2 0 0 1 12 2z"/>
+        </svg>
+        <span>VogueMatrix</span>
+      </div>
+      <div style="margin-bottom:0.4rem;">
+        <span class="portal-badge-admin">🔒 Administrator Only</span>
+      </div>
+      <h2 style="font-size:1.45rem;color:#fff;margin-top:0.35rem;">Administrator Sign In</h2>
+      <p style="color:var(--text-muted);font-size:0.88rem;margin-top:0.25rem;">
+        Executive control for brands, apparel catalog &amp; logistics
+      </p>
+    </div>
+
+    <!-- Portal Mismatch Error Alert Banner -->
+    <div th:if="${param.portalError}" class="login-alert login-alert-error" id="alert-admin-portal-error">
+      <span style="font-size:1.2rem;">🚫</span>
+      <span>Access Denied: Customer credentials are not authorized for the Admin Terminal. Please sign in via the Customer Portal.</span>
+    </div>
+
+    <!-- Login Error Alert Banner -->
+    <div th:if="${param.error}" class="login-alert login-alert-error" id="alert-admin-error">
+      <span style="font-size:1.2rem;">⚠️</span>
+      <span>Invalid credentials. Access restricted.</span>
+    </div>
+
+    <!-- Logout Success Alert Banner -->
+    <div th:if="${param.logout}" class="login-alert login-alert-success" id="alert-admin-logout">
+      <span style="font-size:1.2rem;">✓</span>
+      <span>You have been logged out safely.</span>
+    </div>
+
+    <!-- Admin Login Form (Strictly NO registration link) -->
+    <form th:action="@{/login}" method="post" id="form-login-admin" class="form-login" style="text-align:left;">
+      
+      <!-- Hidden marker to identify portal for role matching and failure redirection -->
+      <input type="hidden" name="loginPortal" value="ADMIN" />
+      <input type="hidden" name="portal" value="admin" />
+
+      <div class="form-group" style="margin-bottom:1.15rem;">
+        <label class="form-label" for="username">Administrator Username</label>
+        <input type="text" class="form-control" id="username" name="username" placeholder="admin" required autofocus />
+      </div>
+
+      <div class="form-group" style="margin-bottom:1.4rem;">
+        <label class="form-label" for="password">Security Password</label>
+        <input type="password" class="form-control" id="password" name="password" placeholder="••••••••" required />
+      </div>
+
+      <button type="submit" class="btn-admin-signin" id="btn-submit-admin-login">
+        <span>Sign In to Admin Terminal &rarr;</span>
+      </button>
+
+      <!-- Security Notice (Strictly NO registration link or sign-up option) -->
+      <div style="margin-top:1.5rem;padding:0.9rem 1rem;background:rgba(255,255,255,0.02);border:1px dashed var(--border-subtle);border-radius:var(--radius-sm);text-align:center;">
+        <span style="font-size:0.82rem;color:var(--text-subtle);">
+          Access restricted to authenticated platform administrators. Self-registration is strictly disabled.
+        </span>
+      </div>
+
+    </form>
+
+    <!-- Demo Credentials Box -->
+    <div class="portal-hint-box" style="margin-top:1.5rem;">
+      <span style="font-weight:500;">Demo Admin:</span>
+      <div>
+        <code>admin</code> / <code>admin123</code>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

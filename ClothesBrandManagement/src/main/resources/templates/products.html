@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apparel Inventory | VogueMatrix</title>
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+
+  <div th:replace="~{fragments/navbar :: navbar('products')}"></div>
+
+  <main class="main-content">
+    <div class="container">
+
+      <div class="page-header">
+        <div class="page-title-group">
+          <h1>Apparel Inventory Management</h1>
+          <p>Real-time clothing catalog, stock levels, sizes, colors, and pricing.</p>
+        </div>
+        <!-- Only ROLE_ADMIN can create new products -->
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/products/new}" class="btn btn-primary" id="btn-add-new-product">
+          + Add New Product
+        </a>
+      </div>
+
+      <!-- Category & Brand Filter Bar -->
+      <div class="storefront-filter-bar">
+        <form method="get" th:action="@{/products}" style="display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;">
+          
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <label for="categoryFilterSelect" style="font-size:0.85rem;color:var(--text-muted);font-weight:600;">Category:</label>
+            <select id="categoryFilterSelect" name="category" onchange="this.form.submit()" class="form-select" style="padding:0.4rem 0.85rem;font-size:0.85rem;min-width:170px;">
+              <option value="ALL" th:selected="${selectedCategory == null or selectedCategory == 'ALL'}">All Categories</option>
+              <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}" th:selected="${selectedCategory == cat}">Hoodies</option>
+            </select>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <label for="brandFilterSelect" style="font-size:0.85rem;color:var(--text-muted);font-weight:600;">Brand:</label>
+            <select id="brandFilterSelect" name="brand" onchange="this.form.submit()" class="form-select" style="padding:0.4rem 0.85rem;font-size:0.85rem;min-width:150px;">
+              <option value="ALL" th:selected="${selectedBrand == null or selectedBrand == 'ALL'}">All Brands</option>
+              <option th:each="b : ${brands}" th:value="${b.brandName}" th:text="${b.brandName}" th:selected="${selectedBrand == b.brandName}">Nike</option>
+            </select>
+          </div>
+
+          <a th:if="${(selectedCategory != null and selectedCategory != 'ALL') or (selectedBrand != null and selectedBrand != 'ALL')}" 
+             th:href="@{/products}" 
+             class="btn btn-secondary btn-sm" 
+             title="Clear Filters"
+             style="font-size:0.75rem;padding:0.4rem 0.75rem;">
+            ✕ Reset Filters
+          </a>
+        </form>
+
+        <span style="font-size:0.85rem;color:var(--text-muted);">
+          Showing <strong style="color:#fff;" th:text="${#lists.size(products)}">10</strong> apparel items
+        </span>
+      </div>
+
+      <!-- Products Table Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span>👕</span> Clothing Inventory (<span th:text="${#lists.size(products)}">0</span>)
+          </h2>
+        </div>
+
+        <div th:if="${#lists.isEmpty(products)}" class="empty-state">
+          <div class="empty-state-icon">👕</div>
+          <h3>No Apparel Items Found</h3>
+          <p>No products match the selected filters. Add clothing items or clear your filter.</p>
+          <div style="margin-top:1rem;display:flex;gap:0.5rem;justify-content:center;">
+            <a th:href="@{/products}" class="btn btn-secondary btn-sm">Clear Filters</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/products/new}" class="btn btn-primary btn-sm">+ Add New Product</a>
+          </div>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(products)}" class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Brand</th>
+                <th>Category</th>
+                <th>Size</th>
+                <th>Color</th>
+                <th>Price (INR)</th>
+                <th>Stock</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="p : ${products}">
+                <td>
+                  <div style="display:flex;align-items:center;gap:0.85rem;">
+                    <!-- Product Thumbnail with fallback -->
+                    <div class="product-thumb-box">
+                      <img th:if="${p.imageUrl != null and !p.imageUrl.isBlank()}" 
+                           th:src="${p.imageUrl}" 
+                           th:alt="${p.productName}" 
+                           class="product-thumb-img"
+                           onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                      <div class="product-thumb-fallback" th:style="${p.imageUrl != null and !p.imageUrl.isBlank()} ? 'display:none;' : 'display:flex;'">
+                        <span>👕</span>
+                      </div>
+                    </div>
+                    <div>
+                      <strong style="color:#fff;font-size:0.95rem;display:block;" th:text="${p.productName}">Tech Fleece Hoodie</strong>
+                      <span style="font-size:0.75rem;color:var(--text-muted);" th:text="'ID #' + ${p.id}">ID #1</span>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge" style="background:rgba(99,102,241,0.15);color:#a5b4fc;border:1px solid rgba(99,102,241,0.3);" th:text="${p.brand}">Nike</span>
+                </td>
+                <td style="color:var(--text-muted);" th:text="${p.category}">Hoodies</td>
+                <td>
+                  <span style="display:inline-block;padding:0.2rem 0.5rem;background:rgba(255,255,255,0.06);border-radius:4px;font-size:0.8rem;font-weight:600;" th:text="${p.size}">L</span>
+                </td>
+                <td>
+                  <span style="display:inline-flex;align-items:center;gap:0.4rem;">
+                    <span style="width:10px;height:10px;border-radius:50%;background:#818cf8;display:inline-block;"></span>
+                    <span th:text="${p.color}">Black</span>
+                  </span>
+                </td>
+                <td>
+                  <strong style="color:#fff;font-size:1.05rem;" th:text="'₹' + ${#numbers.formatDecimal(p.price, 1, 'COMMA', 2, 'POINT')}">₹4,999.00</strong>
+                </td>
+                <td>
+                  <span th:if="${p.quantity > 20}" class="badge badge-instock" th:text="${p.quantity} + ' in stock'">48 in stock</span>
+                  <span th:if="${p.quantity <= 20 and p.quantity > 0}" class="badge badge-pending" th:text="'Low (' + ${p.quantity} + ')'">Low (8)</span>
+                  <span th:if="${p.quantity == 0}" class="badge badge-cancelled">Out of stock</span>
+                </td>
+                <td style="text-align:right;">
+                  <!-- ROLE_ADMIN Action Buttons: Edit & Delete -->
+                  <div sec:authorize="hasRole('ADMIN')" style="display:inline-flex;gap:0.5rem;">
+                    <a th:href="@{/products/edit/{id}(id=${p.id})}" class="btn btn-secondary btn-sm" th:id="'btn-edit-product-' + ${p.id}">Edit</a>
+                    <a th:href="@{/products/delete/{id}(id=${p.id})}" class="btn btn-danger btn-sm" th:id="'btn-delete-product-' + ${p.id}" onclick="return confirm('Are you sure you want to remove this product?');">Delete</a>
+                  </div>
+                  <!-- ROLE_USER Action Button: Place Order directly for this item -->
+                  <div sec:authorize="hasRole('USER')" style="display:inline-flex;">
+                    <a th:href="@{/orders/new(productName=${p.productName})}" class="btn btn-primary btn-sm" th:id="'btn-order-product-' + ${p.id}">Place Order</a>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

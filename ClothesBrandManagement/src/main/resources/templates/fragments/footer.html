@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<footer th:fragment="footer" class="footer">
+  <div class="container">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <div class="brand-logo" style="font-size:1.15rem;margin-bottom:0.4rem;">
+          <span>VogueMatrix</span>
+        </div>
+        <p style="color:var(--text-muted);font-size:0.88rem;max-width:320px;">
+          Enterprise clothing brand, product inventory, and customer fulfillment management platform.
+        </p>
+      </div>
+
+      <div style="display:flex;gap:2.5rem;flex-wrap:wrap;">
+        <div>
+          <h5 style="color:#fff;font-size:0.9rem;margin-bottom:0.65rem;">Management</h5>
+          <ul style="list-style:none;font-size:0.85rem;display:flex;flex-direction:column;gap:0.4rem;">
+            <li><a th:href="@{/brands}" style="color:var(--text-muted);">Brand Catalog</a></li>
+            <li><a th:href="@{/products}" style="color:var(--text-muted);">Apparel Inventory</a></li>
+            <li><a th:href="@{/orders}" style="color:var(--text-muted);">Order Tracking</a></li>
+            <li><a th:href="@{/users}" style="color:var(--text-muted);">User Directory</a></li>
+          </ul>
+        </div>
+        <div>
+          <h5 style="color:#fff;font-size:0.9rem;margin-bottom:0.65rem;">System</h5>
+          <ul style="list-style:none;font-size:0.85rem;display:flex;flex-direction:column;gap:0.4rem;">
+            <li><a th:href="@{/about}" style="color:var(--text-muted);">Platform Architecture</a></li>
+            <li><a th:href="@{/contact}" style="color:var(--text-muted);">Support & Inquiries</a></li>
+            <li><a th:href="@{/h2-console}" target="_blank" style="color:var(--text-muted);">Database Console</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-copy">
+      <p>&copy; 2026 VogueMatrix Clothes Brand Management System. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

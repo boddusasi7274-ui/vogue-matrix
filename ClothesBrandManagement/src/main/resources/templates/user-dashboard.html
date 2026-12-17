@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Storefront | VogueMatrix</title>
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+
+  <!-- Reusable Navigation Bar -->
+  <div th:replace="~{fragments/navbar :: navbar('shop')}"></div>
+
+  <main class="main-content">
+    <div class="container">
+
+      <!-- Customer Welcome Banner -->
+      <section class="storefront-hero">
+        <div class="storefront-hero-content">
+          <div class="hero-pill">
+            <span>✨ Designer Collections</span>
+          </div>
+          <h1 class="hero-title" style="font-size:2.4rem;margin:0.75rem 0 0.5rem;">
+            Welcome back, <span sec:authentication="name" style="color:var(--primary);">Valued Client</span>!
+          </h1>
+          <p class="hero-subtitle" style="margin-bottom:1.5rem;max-width:650px;">
+            Explore curated high-fashion apparel from global syndicate brands, check live stock availability, and place orders directly.
+          </p>
+          <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+            <a th:href="@{/orders}" class="btn btn-primary" id="btn-hero-track-orders">
+              <span>📦 Track My Orders</span>
+            </a>
+            <a th:href="@{/orders/new}" class="btn btn-secondary" id="btn-hero-new-order">
+              <span>+ Place Custom Order</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Storefront Section Header & Filter Stats -->
+      <div class="page-header" style="margin-top:2.5rem;align-items:center;">
+        <div class="page-title-group">
+          <h2>Featured Apparel Catalog</h2>
+          <p>Showing <span th:text="${#lists.size(products)}">10</span> premium garments available for immediate fulfillment</p>
+        </div>
+        <div style="display:flex;gap:0.6rem;align-items:center;">
+          <span class="badge" style="background:rgba(99,102,241,0.15);color:#a5b4fc;border:1px solid rgba(99,102,241,0.3);padding:0.4rem 0.8rem;">
+            <span th:text="${#lists.size(brands)}">6</span> Active Brands
+          </span>
+        </div>
+      </div>
+
+      <!-- Category & Brand Dynamic Filter Bar -->
+      <div class="storefront-filter-bar">
+        <form method="get" th:action="@{/shop}" style="display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;">
+          
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <label for="shopCategorySelect" style="font-size:0.85rem;color:var(--text-muted);font-weight:600;">Category:</label>
+            <select id="shopCategorySelect" name="category" onchange="this.form.submit()" class="form-select" style="padding:0.4rem 0.85rem;font-size:0.85rem;min-width:170px;">
+              <option value="ALL" th:selected="${selectedCategory == null or selectedCategory == 'ALL'}">All Categories</option>
+              <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}" th:selected="${selectedCategory == cat}">Hoodies</option>
+            </select>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <label for="brandSelect" style="font-size:0.85rem;color:var(--text-muted);font-weight:600;">Brand:</label>
+            <select id="brandSelect" name="brand" onchange="this.form.submit()" class="form-select" style="padding:0.4rem 0.85rem;font-size:0.85rem;min-width:150px;">
+              <option value="ALL" th:selected="${selectedBrand == null or selectedBrand == 'ALL'}">All Brands</option>
+              <option th:each="b : ${brands}" th:value="${b.brandName}" th:text="${b.brandName}" th:selected="${selectedBrand == b.brandName}">Nike</option>
+            </select>
+          </div>
+
+          <a th:if="${(selectedCategory != null and selectedCategory != 'ALL') or (selectedBrand != null and selectedBrand != 'ALL')}" 
+             th:href="@{/shop}" 
+             class="btn btn-secondary btn-sm" 
+             title="Clear Filters"
+             style="font-size:0.75rem;padding:0.4rem 0.75rem;">
+            ✕ Reset Filters
+          </a>
+        </form>
+
+        <span style="font-size:0.85rem;color:var(--text-muted);">
+          Showing <strong style="color:#fff;" th:text="${#lists.size(products)}">10</strong> products
+        </span>
+      </div>
+
+      <!-- Empty State if no products match filter -->
+      <div th:if="${#lists.isEmpty(products)}" class="card empty-state" style="padding:4rem 2rem;">
+        <div class="empty-state-icon">🛍️</div>
+        <h3>No Products Match Filters</h3>
+        <p>No apparel items were found matching the selected brand or category filter.</p>
+        <div style="margin-top:1rem;">
+          <a th:href="@{/shop}" class="btn btn-primary btn-sm">Clear All Filters</a>
+        </div>
+      </div>
+
+      <!-- Visual Product Card Grid -->
+      <div th:unless="${#lists.isEmpty(products)}" class="storefront-grid">
+        <div class="card storefront-card" th:each="p : ${products}">
+          
+          <!-- Image Wrapper with Brand Pill and Stock Tag -->
+          <div class="storefront-img-wrap">
+            <img th:if="${p.imageUrl != null and !p.imageUrl.isBlank()}" 
+                 th:src="${p.imageUrl}" 
+                 th:alt="${p.productName}" 
+                 class="storefront-img"
+                 loading="lazy"
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            
+            <!-- Fallback placeholder if imageUrl is missing or fails to load -->
+            <div class="storefront-img-placeholder" th:style="${p.imageUrl != null and !p.imageUrl.isBlank()} ? 'display:none;' : 'display:flex;'">
+              <span class="placeholder-icon">👕</span>
+              <span style="font-size:0.75rem;color:var(--text-subtle);margin-top:0.4rem;">VogueMatrix Apparel</span>
+            </div>
+
+            <!-- Floating Brand Pill -->
+            <span class="badge storefront-brand-badge" th:text="${p.brand}">Nike</span>
+
+            <!-- Floating Stock Badge -->
+            <span th:if="${p.quantity > 20}" class="badge badge-instock storefront-stock-badge">In Stock</span>
+            <span th:if="${p.quantity <= 20 and p.quantity > 0}" class="badge badge-pending storefront-stock-badge" th:text="'Low Stock (' + ${p.quantity} + ')'">Low Stock</span>
+            <span th:if="${p.quantity == 0}" class="badge badge-cancelled storefront-stock-badge">Out of Stock</span>
+          </div>
+
+          <!-- Card Body -->
+          <div class="storefront-body">
+            <div class="storefront-category" th:text="${p.category}">Hoodies</div>
+            <h3 class="storefront-title" th:text="${p.productName}">Tech Fleece Full-Zip Hoodie</h3>
+
+            <!-- Size & Color Attribute Badges -->
+            <div class="storefront-attributes">
+              <span class="attr-pill" th:text="'Size: ' + ${p.size}">Size: L</span>
+              <span class="attr-pill">
+                <span class="attr-color-dot"></span>
+                <span th:text="${p.color}">Obsidian Black</span>
+              </span>
+            </div>
+
+            <!-- Price & Order CTA -->
+            <div class="storefront-footer">
+              <div class="storefront-price-box">
+                <span class="storefront-price-label">Price (INR)</span>
+                <span class="storefront-price-value" th:text="'₹' + ${#numbers.formatDecimal(p.price, 1, 'COMMA', 2, 'POINT')}">₹4,999.00</span>
+              </div>
+
+              <div>
+                <a th:if="${p.quantity > 0}" 
+                   th:href="@{/orders/new(productName=${p.productName})}" 
+                   class="btn btn-primary btn-sm storefront-order-btn">
+                  <span>Order Now &rarr;</span>
+                </a>
+                <button th:if="${p.quantity == 0}" 
+                        class="btn btn-secondary btn-sm" 
+                        disabled 
+                        style="opacity:0.5;cursor:not-allowed;">
+                  Sold Out
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Reusable Footer -->
+  <div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

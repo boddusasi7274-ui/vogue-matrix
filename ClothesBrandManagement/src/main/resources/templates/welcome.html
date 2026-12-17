@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome | VogueMatrix Fashion Platform</title>
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:2rem 1rem;">
+
+  <div class="welcome-wrapper">
+
+    <!-- Top Centered Typography & Glowing Brand Emblem -->
+    <div class="welcome-header">
+      <div class="welcome-tagline">Welcome to</div>
+      
+      <div class="welcome-title-group">
+        <div class="welcome-logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:28px;height:28px;color:#a855f7;">
+            <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.38-1 1.72V7l8.28 5.52a2 2 0 0 1 .72 2.48l-.5 1A2 2 0 0 1 19.72 17H4.28a2 2 0 0 1-1.78-1l-.5-1a2 2 0 0 1 .72-2.48L11 7V5.72A2 2 0 0 1 12 2z"/>
+          </svg>
+        </div>
+        <h1 class="welcome-brand-name">VogueMatrix</h1>
+      </div>
+
+      <p class="welcome-subtitle">
+        Next-Generation Fashion Operating System. Select your dedicated access portal to proceed.
+      </p>
+    </div>
+
+    <!-- Logout Notification Banner (if redirected after logout) -->
+    <div th:if="${param.logout}" class="login-alert login-alert-success" style="margin-bottom:1.75rem;text-align:left;">
+      <span style="font-size:1.2rem;">✓</span>
+      <span>You have been safely logged out. Select a portal to sign in again.</span>
+    </div>
+
+    <!-- Stacked Clickable Dark-Glassmorphism Boxes -->
+    <div class="welcome-stack">
+
+      <!-- Box 1 — Customer Portal (Cyan / Emerald) -->
+      <a th:href="@{/login/customer}" class="welcome-portal-box welcome-box-customer" id="btn-portal-customer">
+        <div class="portal-box-left">
+          <div class="portal-icon-wrapper portal-icon-customer">
+            🛍️
+          </div>
+          <div class="portal-box-meta">
+            <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.15rem;">
+              <span class="portal-badge-customer" style="font-size:0.68rem;padding:0.2rem 0.55rem;">Shopper Access</span>
+            </div>
+            <h2 class="portal-box-title">Customer Portal</h2>
+            <p class="portal-box-subtitle">Browse collections, place orders &amp; track deliveries</p>
+          </div>
+        </div>
+        <div class="portal-arrow-btn">
+          &rarr;
+        </div>
+      </a>
+
+      <!-- Box 2 — Admin Terminal (Indigo / Violet) -->
+      <a th:href="@{/login/admin}" class="welcome-portal-box welcome-box-admin" id="btn-portal-admin">
+        <div class="portal-box-left">
+          <div class="portal-icon-wrapper portal-icon-admin">
+            🛡️
+          </div>
+          <div class="portal-box-meta">
+            <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.15rem;">
+              <span class="portal-badge-admin" style="font-size:0.68rem;padding:0.2rem 0.55rem;">Restricted Access</span>
+            </div>
+            <h2 class="portal-box-title">Admin Terminal</h2>
+            <p class="portal-box-subtitle">Manage brands, apparel inventory &amp; order logistics</p>
+          </div>
+        </div>
+        <div class="portal-arrow-btn">
+          &rarr;
+        </div>
+      </a>
+
+    </div>
+
+    <!-- Footer Note -->
+    <div class="welcome-footer">
+      <span>VogueMatrix Fashion Operating System &bull; Secure Multi-Tenant Architecture &copy; 2026</span>
+    </div>
+
+  </div>
+
+</body>
+</html>

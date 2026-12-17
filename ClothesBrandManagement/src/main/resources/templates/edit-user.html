@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit User Account | VogueMatrix</title>
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+
+  <div th:replace="~{fragments/navbar :: navbar('users')}"></div>
+
+  <main class="main-content">
+    <div class="container">
+
+      <div class="page-header" style="justify-content:center;text-align:center;">
+        <div class="page-title-group">
+          <h1>Edit User Account</h1>
+          <p>Update personal information or system permissions for <span style="color:var(--primary);" th:text="${user.name}">User</span>.</p>
+        </div>
+      </div>
+
+      <div class="card form-container">
+        <form th:action="@{/users/update/{id}(id=${user.id})}" th:object="${user}" method="post" id="form-edit-user">
+
+          <input type="hidden" th:field="*{id}">
+          <input type="hidden" th:field="*{password}">
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="name">Full Name *</label>
+              <input type="text" class="form-control" id="name" th:field="*{name}" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="email">Email Address *</label>
+              <input type="email" class="form-control" id="email" th:field="*{email}" required>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="phone">Phone Number</label>
+              <input type="tel" class="form-control" id="phone" th:field="*{phone}">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="role">User Role *</label>
+              <select class="form-select" id="role" th:field="*{role}">
+                <option value="CUSTOMER" th:selected="${user.role == 'CUSTOMER'}">CUSTOMER</option>
+                <option value="ADMIN" th:selected="${user.role == 'ADMIN'}">ADMIN</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="address">Mailing Address</label>
+            <input type="text" class="form-control" id="address" th:field="*{address}">
+          </div>
+
+          <div class="form-actions">
+            <a th:href="@{/users}" class="btn btn-secondary" id="btn-cancel-edit-user">Cancel</a>
+            <button type="submit" class="btn btn-primary" id="btn-update-user">Save Changes</button>
+          </div>
+
+        </form>
+      </div>
+
+    </div>
+  </main>
+
+  <div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

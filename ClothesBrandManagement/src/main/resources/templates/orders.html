@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orders &amp; Tracking | VogueMatrix</title>
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+
+  <div th:replace="~{fragments/navbar :: navbar('orders')}"></div>
+
+  <main class="main-content">
+    <div class="container">
+
+      <div class="page-header">
+        <div class="page-title-group">
+          <h1>
+            <span sec:authorize="hasRole('ADMIN')">Customer Orders &amp; Fulfillment Logistics</span>
+            <span sec:authorize="hasRole('USER')">My Orders &amp; Live Tracking</span>
+          </h1>
+          <p>
+            <span sec:authorize="hasRole('ADMIN')">Track, update milestones, and manage delivery statuses across customer orders.</span>
+            <span sec:authorize="hasRole('USER')">Monitor your apparel delivery progression with real-time tracking updates.</span>
+          </p>
+        </div>
+        <!-- Only ROLE_USER can place new orders -->
+        <a sec:authorize="hasRole('USER')" th:href="@{/orders/new}" class="btn btn-primary" id="btn-create-new-order">
+          + Place New Order
+        </a>
+      </div>
+
+      <!-- ================= ROLE_ADMIN Fulfillment Tracking Search UI ================= -->
+      <div sec:authorize="hasRole('ADMIN')">
+
+        <!-- Prominent Dark Glassmorphic Order Tracking Search Card -->
+        <div class="card tracking-search-card" style="padding: 1.5rem 1.75rem; margin-bottom: 2rem; border-color: rgba(99, 102, 241, 0.25);">
+          <form th:action="@{/orders}" method="get" class="search-form" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 260px; position: relative;">
+              <input type="text"
+                     name="trackingQuery"
+                     id="adminTrackingQueryInput"
+                     class="form-control"
+                     placeholder="Enter Tracking ID (e.g., VM-TRK-1001)..."
+                     th:value="${trackingQuery}"
+                     style="padding-left: 2.75rem; font-size: 0.95rem; background: rgba(15, 23, 42, 0.65);" />
+              <span style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); font-size: 1.1rem; opacity: 0.6;">🔍</span>
+            </div>
+            <button type="submit" class="btn btn-primary" id="btn-search-tracking" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.4rem;">
+              <span>Search Tracking</span>
+            </button>
+            <a th:href="@{/orders}" class="btn btn-secondary" id="btn-clear-tracking" style="padding: 0.75rem 1.25rem;">
+              Clear
+            </a>
+          </form>
+        </div>
+
+        <!-- Initial Prompt State (when no search has been performed) -->
+        <div th:if="${!hasSearched}" class="card empty-state" style="padding: 4rem 2rem; border: 1px dashed var(--border-subtle); background: var(--bg-card);">
+          <div class="empty-state-icon" style="font-size: 3rem; margin-bottom: 1rem;">🔍</div>
+          <h3 style="font-size: 1.3rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem;">Fulfillment Tracking Lookup</h3>
+          <p style="color: var(--text-muted); max-width: 540px; margin: 0 auto; font-size: 0.95rem;">
+            Enter a Tracking ID above (e.g., VM-TRK-1001) to view and manage customer order tracking.
+          </p>
+        </div>
+
+        <!-- Rose-tinted Not Found Alert -->
+        <div th:if="${hasSearched and #lists.isEmpty(orders)}" class="order-cancelled-banner" style="margin-bottom: 2rem;">
+          <span class="cancelled-icon" style="font-size: 1.5rem;">⚠️</span>
+          <div>
+            <strong style="color: #fca5a5;">Order Not Found</strong>
+            <p style="font-size: 0.9rem; color: #fecdd3; margin-top: 0.25rem;" th:text="${searchMessage != null ? searchMessage : 'No order found matching Tracking ID ''' + trackingQuery + '''.'}">
+              No order found matching Tracking ID 'VM-TRK-9999'.
+            </p>
+          </div>
+        </div>
+
+        <!-- Admin Search Results Container -->
+        <div th:if="${hasSearched and !#lists.isEmpty(orders)}" class="orders-list-container">
+          <div class="card order-tracking-card" th:each="o : ${orders}">
+            <!-- Order Card Header -->
+            <div class="order-card-header">
+              <div class="order-id-group">
+                <span class="order-num" th:text="'Order #' + ${o.id}">Order #1</span>
+                <span class="tracking-pill" th:if="${o.trackingNumber != null and !o.trackingNumber.isBlank()}" th:text="${o.trackingNumber}">VM-TRK-1001</span>
+                <span class="order-date-text" th:text="${o.orderDate}">2026-09-18</span>
+              </div>
+
+              <div class="order-meta-group">
+                <span class="order-price-badge" th:text="'₹' + ${#numbers.formatDecimal(o.price, 1, 'COMMA', 2, 'POINT')}">₹9,998.00</span>
+                
+                <!-- Status Pill Badge -->
+                <span th:if="${o.status == 'DELIVERED'}" class="badge badge-delivered">DELIVERED</span>
+                <span th:if="${o.status == 'SHIPPED'}" class="badge badge-shipped">SHIPPED</span>
+                <span th:if="${o.status == 'PROCESSING'}" class="badge badge-processing">PROCESSING</span>
+                <span th:if="${o.status == 'PENDING'}" class="badge badge-pending">PENDING</span>
+                <span th:if="${o.status == 'CANCELLED'}" class="badge badge-cancelled">CANCELLED</span>
+              </div>
+            </div>
+
+            <!-- Order Summary Details Grid -->
+            <div class="order-details-summary">
+              <div class="summary-col">
+                <span class="summary-label">Apparel Product</span>
+                <strong class="summary-val" th:text="${o.productName}">Tech Fleece Full-Zip Hoodie</strong>
+              </div>
+              <div class="summary-col">
+                <span class="summary-label">Quantity</span>
+                <span class="summary-val" th:text="${o.quantity} + ' unit(s)'">2 unit(s)</span>
+              </div>
+              <div class="summary-col">
+                <span class="summary-label">Recipient Customer</span>
+                <span class="summary-val" th:text="${o.customerName}">Marcus Vance</span>
+              </div>
+              <div class="summary-col">
+                <span class="summary-label">Contact Phone</span>
+                <span class="summary-val" th:text="${o.phoneNumber != null and !o.phoneNumber.isBlank() ? o.phoneNumber : 'N/A'}">+1 (555) 000-0000</span>
+              </div>
+              <div class="summary-col" style="grid-column: span 2;">
+                <span class="summary-label">Delivery Destination</span>
+                <span class="summary-val" style="color:var(--text-muted);" th:text="${o.deliveryAddress}">789 Sunset Blvd, Los Angeles, CA</span>
+              </div>
+            </div>
+
+            <!-- Visual Progress Tracker (if NOT cancelled) -->
+            <div th:if="${o.status != 'CANCELLED'}" class="stepper-wrapper">
+              <div class="stepper-track">
+                <!-- Stepper Progress Fill Bar -->
+                <div class="stepper-progress-fill" 
+                     th:classappend="${o.status == 'DELIVERED'} ? 'fill-100' : (${o.status == 'SHIPPED'} ? 'fill-66' : (${o.status == 'PROCESSING'} ? 'fill-33' : 'fill-0'))"></div>
+
+                <!-- Step 1: Order Placed -->
+                <div class="stepper-step completed">
+                  <div class="step-circle">
+                    <span>✓</span>
+                  </div>
+                  <div class="step-label">Order Placed</div>
+                  <div class="step-sublabel">PENDING</div>
+                </div>
+
+                <!-- Step 2: Processing -->
+                <div class="stepper-step" 
+                     th:classappend="${o.status == 'PROCESSING' or o.status == 'SHIPPED' or o.status == 'DELIVERED'} ? (${o.status == 'PROCESSING'} ? 'active' : 'completed') : 'upcoming'">
+                  <div class="step-circle">
+                    <span th:if="${o.status == 'SHIPPED' or o.status == 'DELIVERED'}">✓</span>
+                    <span th:unless="${o.status == 'SHIPPED' or o.status == 'DELIVERED'}">2</span>
+                  </div>
+                  <div class="step-label">Processing</div>
+                  <div class="step-sublabel">Packaging</div>
+                </div>
+
+                <!-- Step 3: Shipped -->
+                <div class="stepper-step" 
+                     th:classappend="${o.status == 'SHIPPED' or o.status == 'DELIVERED'} ? (${o.status == 'SHIPPED'} ? 'active' : 'completed') : 'upcoming'">
+                  <div class="step-circle">
+                    <span th:if="${o.status == 'DELIVERED'}">✓</span>
+                    <span th:unless="${o.status == 'DELIVERED'}">3</span>
+                  </div>
+                  <div class="step-label">Shipped</div>
+                  <div class="step-sublabel">In Transit</div>
+                </div>
+
+                <!-- Step 4: Delivered -->
+                <div class="stepper-step" 
+                     th:classappend="${o.status == 'DELIVERED'} ? 'completed active' : 'upcoming'">
+                  <div class="step-circle">
+                    <span th:if="${o.status == 'DELIVERED'}">✓</span>
+                    <span th:unless="${o.status == 'DELIVERED'}">4</span>
+                  </div>
+                  <div class="step-label">Delivered</div>
+                  <div class="step-sublabel">Arrived</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cancelled Banner (if CANCELLED) -->
+            <div th:if="${o.status == 'CANCELLED'}" class="order-cancelled-banner">
+              <span class="cancelled-icon">🚫</span>
+              <div>
+                <strong>Order Delivery Cancelled</strong>
+                <p style="font-size:0.85rem;color:#fca5a5;margin-top:0.2rem;">This order has been terminated. No further fulfillment actions will take place.</p>
+              </div>
+            </div>
+
+            <!-- Latest Tracking Milestone Note -->
+            <div class="tracking-milestone-box" th:if="${o.trackingNote != null and !o.trackingNote.isBlank()}">
+              <span class="milestone-icon">📍</span>
+              <div>
+                <span class="milestone-title">Latest Milestone:</span>
+                <span class="milestone-text" th:text="${o.trackingNote}">In transit with regional logistics partner</span>
+              </div>
+            </div>
+
+            <!-- Admin-Only Order Management Actions -->
+            <div class="order-admin-actions">
+              <a th:href="@{/orders/edit/{id}(id=${o.id})}" class="btn btn-secondary btn-sm" th:id="'btn-edit-order-' + ${o.id}">
+                <span>✏️ Update Tracking / Edit</span>
+              </a>
+              <a th:if="${o.status != 'CANCELLED'}" 
+                 th:href="@{/orders/cancel/{id}(id=${o.id})}" 
+                 class="btn btn-warning btn-sm" 
+                 th:id="'btn-cancel-order-' + ${o.id}" 
+                 onclick="return confirm('Cancel this order?');">
+                <span>Cancel Order</span>
+              </a>
+              <a th:href="@{/orders/delete/{id}(id=${o.id})}" 
+                 class="btn btn-danger btn-sm" 
+                 th:id="'btn-delete-order-' + ${o.id}" 
+                 onclick="return confirm('Are you sure you want to permanently delete this order?');">
+                <span>Delete</span>
+              </a>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================= ROLE_USER Orders & Live Tracking ================= -->
+      <div sec:authorize="hasRole('USER')">
+
+        <!-- User Empty State -->
+        <div th:if="${#lists.isEmpty(orders)}" class="card empty-state" style="padding:4rem 2rem;">
+          <div class="empty-state-icon">📦</div>
+          <h3>No Orders Found</h3>
+          <p>You haven't placed any apparel orders yet.</p>
+          <div style="display:flex;gap:1rem;justify-content:center;margin-top:1.25rem;flex-wrap:wrap;">
+            <a th:href="@{/orders/new}" class="btn btn-primary" id="btn-place-first-order">+ Place First Order</a>
+            <a th:href="@{/shop}" class="btn btn-secondary" id="btn-browse-storefront">Browse Storefront</a>
+          </div>
+        </div>
+
+        <!-- User Orders List -->
+        <div th:unless="${#lists.isEmpty(orders)}" class="orders-list-container">
+          
+          <div class="card order-tracking-card" th:each="o : ${orders}">
+            
+            <!-- Order Card Header -->
+            <div class="order-card-header">
+              <div class="order-id-group">
+                <span class="order-num" th:text="'Order #' + ${o.id}">Order #1</span>
+                <span class="tracking-pill" th:if="${o.trackingNumber != null and !o.trackingNumber.isBlank()}" th:text="${o.trackingNumber}">VM-TRK-1001</span>
+                <span class="order-date-text" th:text="${o.orderDate}">2026-09-18</span>
+              </div>
+
+              <div class="order-meta-group">
+                <span class="order-price-badge" th:text="'₹' + ${#numbers.formatDecimal(o.price, 1, 'COMMA', 2, 'POINT')}">₹9,998.00</span>
+                
+                <!-- Status Pill Badge -->
+                <span th:if="${o.status == 'DELIVERED'}" class="badge badge-delivered">DELIVERED</span>
+                <span th:if="${o.status == 'SHIPPED'}" class="badge badge-shipped">SHIPPED</span>
+                <span th:if="${o.status == 'PROCESSING'}" class="badge badge-processing">PROCESSING</span>
+                <span th:if="${o.status == 'PENDING'}" class="badge badge-pending">PENDING</span>
+                <span th:if="${o.status == 'CANCELLED'}" class="badge badge-cancelled">CANCELLED</span>
+              </div>
+            </div>
+
+            <!-- Order Summary Details Grid -->
+            <div class="order-details-summary">
+              <div class="summary-col">
+                <span class="summary-label">Apparel Product</span>
+                <strong class="summary-val" th:text="${o.productName}">Tech Fleece Full-Zip Hoodie</strong>
+              </div>
+              <div class="summary-col">
+                <span class="summary-label">Quantity</span>
+                <span class="summary-val" th:text="${o.quantity} + ' unit(s)'">2 unit(s)</span>
+              </div>
+              <div class="summary-col">
+                <span class="summary-label">Recipient Customer</span>
+                <span class="summary-val" th:text="${o.customerName}">Marcus Vance</span>
+              </div>
+              <div class="summary-col">
+                <span class="summary-label">Contact Phone</span>
+                <span class="summary-val" th:text="${o.phoneNumber != null and !o.phoneNumber.isBlank() ? o.phoneNumber : 'N/A'}">+1 (555) 000-0000</span>
+              </div>
+              <div class="summary-col" style="grid-column: span 2;">
+                <span class="summary-label">Delivery Destination</span>
+                <span class="summary-val" style="color:var(--text-muted);" th:text="${o.deliveryAddress}">789 Sunset Blvd, Los Angeles, CA</span>
+              </div>
+            </div>
+
+            <!-- Visual Progress Tracker (if NOT cancelled) -->
+            <div th:if="${o.status != 'CANCELLED'}" class="stepper-wrapper">
+              <div class="stepper-track">
+                <!-- Stepper Progress Fill Bar -->
+                <div class="stepper-progress-fill" 
+                     th:classappend="${o.status == 'DELIVERED'} ? 'fill-100' : (${o.status == 'SHIPPED'} ? 'fill-66' : (${o.status == 'PROCESSING'} ? 'fill-33' : 'fill-0'))"></div>
+
+                <!-- Step 1: Order Placed -->
+                <div class="stepper-step completed">
+                  <div class="step-circle">
+                    <span>✓</span>
+                  </div>
+                  <div class="step-label">Order Placed</div>
+                  <div class="step-sublabel">PENDING</div>
+                </div>
+
+                <!-- Step 2: Processing -->
+                <div class="stepper-step" 
+                     th:classappend="${o.status == 'PROCESSING' or o.status == 'SHIPPED' or o.status == 'DELIVERED'} ? (${o.status == 'PROCESSING'} ? 'active' : 'completed') : 'upcoming'">
+                  <div class="step-circle">
+                    <span th:if="${o.status == 'SHIPPED' or o.status == 'DELIVERED'}">✓</span>
+                    <span th:unless="${o.status == 'SHIPPED' or o.status == 'DELIVERED'}">2</span>
+                  </div>
+                  <div class="step-label">Processing</div>
+                  <div class="step-sublabel">Packaging</div>
+                </div>
+
+                <!-- Step 3: Shipped -->
+                <div class="stepper-step" 
+                     th:classappend="${o.status == 'SHIPPED' or o.status == 'DELIVERED'} ? (${o.status == 'SHIPPED'} ? 'active' : 'completed') : 'upcoming'">
+                  <div class="step-circle">
+                    <span th:if="${o.status == 'DELIVERED'}">✓</span>
+                    <span th:unless="${o.status == 'DELIVERED'}">3</span>
+                  </div>
+                  <div class="step-label">Shipped</div>
+                  <div class="step-sublabel">In Transit</div>
+                </div>
+
+                <!-- Step 4: Delivered -->
+                <div class="stepper-step" 
+                     th:classappend="${o.status == 'DELIVERED'} ? 'completed active' : 'upcoming'">
+                  <div class="step-circle">
+                    <span th:if="${o.status == 'DELIVERED'}">✓</span>
+                    <span th:unless="${o.status == 'DELIVERED'}">4</span>
+                  </div>
+                  <div class="step-label">Delivered</div>
+                  <div class="step-sublabel">Arrived</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cancelled Banner (if CANCELLED) -->
+            <div th:if="${o.status == 'CANCELLED'}" class="order-cancelled-banner">
+              <span class="cancelled-icon">🚫</span>
+              <div>
+                <strong>Order Delivery Cancelled</strong>
+                <p style="font-size:0.85rem;color:#fca5a5;margin-top:0.2rem;">This order has been terminated. No further fulfillment actions will take place.</p>
+              </div>
+            </div>
+
+            <!-- Latest Tracking Milestone Note -->
+            <div class="tracking-milestone-box" th:if="${o.trackingNote != null and !o.trackingNote.isBlank()}">
+              <span class="milestone-icon">📍</span>
+              <div>
+                <span class="milestone-title">Latest Milestone:</span>
+                <span class="milestone-text" th:text="${o.trackingNote}">In transit with regional logistics partner</span>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

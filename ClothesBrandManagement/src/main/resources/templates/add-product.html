@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Apparel Item | VogueMatrix</title>
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+
+  <div th:replace="~{fragments/navbar :: navbar('products')}"></div>
+
+  <main class="main-content">
+    <div class="container">
+
+      <div class="page-header" style="justify-content:center;text-align:center;">
+        <div class="page-title-group">
+          <h1>Add New Apparel Item</h1>
+          <p>List a new clothing product with brand, real image upload, dynamic category, sizing, and stock.</p>
+        </div>
+      </div>
+
+      <div class="card form-container">
+        <form th:action="@{/products/save}" th:object="${product}" method="post" enctype="multipart/form-data" id="form-add-product">
+
+          <!-- Product Title -->
+          <div class="form-group">
+            <label class="form-label" for="productName">Product Title *</label>
+            <input type="text" class="form-control" id="productName" th:field="*{productName}" placeholder="e.g. Vintage Oversized Bomber Jacket" required>
+          </div>
+
+          <!-- Real Local Image File Upload & Web URL Fallback -->
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="imageFile">Upload Local Image File</label>
+              <input type="file" class="form-control" id="imageFile" name="imageFile" accept="image/*">
+              <small style="color:var(--text-muted);font-size:0.8rem;margin-top:0.35rem;display:block;">Choose an image file from your PC (.jpg, .png, .webp).</small>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="imageUrl">Or Web Image URL (Fallback)</label>
+              <input type="url" class="form-control" id="imageUrl" th:field="*{imageUrl}" placeholder="https://images.unsplash.com/photo-...">
+              <small style="color:var(--text-muted);font-size:0.8rem;margin-top:0.35rem;display:block;">Direct image link fallback. A stylish placeholder is used if left blank.</small>
+            </div>
+          </div>
+
+          <!-- Dynamic Brand Dropdown with Add Brand Link + Free-Text Category Suggestions -->
+          <div class="form-grid">
+            <div class="form-group">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+                <label class="form-label" for="brand" style="margin-bottom:0;">Brand *</label>
+                <a th:href="@{/brands/new}" class="btn btn-secondary btn-sm" target="_blank" title="Create a new brand in a new tab" style="font-size:0.75rem;padding:0.25rem 0.65rem;line-height:1.2;">
+                  <span>+ Add New Brand</span>
+                </a>
+              </div>
+              <select th:if="${brands != null and !brands.isEmpty()}" class="form-select" id="brand" th:field="*{brand}" required>
+                <option value="" disabled selected>-- Select Brand --</option>
+                <option th:each="b : ${brands}" th:value="${b.brandName}" th:text="${b.brandName}">Nike</option>
+              </select>
+              <input th:unless="${brands != null and !brands.isEmpty()}" type="text" class="form-control" id="brandText" th:field="*{brand}" placeholder="Brand name" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="category">Category *</label>
+              <input type="text" class="form-control" id="category" name="category" th:field="*{category}" list="categorySuggestions" placeholder="Select existing or type a new category..." required autocomplete="off">
+              <datalist id="categorySuggestions">
+                <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}"></option>
+              </datalist>
+            </div>
+          </div>
+
+          <!-- Size & Color -->
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="size">Size *</label>
+              <select class="form-select" id="size" th:field="*{size}">
+                <option value="XS">XS</option>
+                <option value="S">S</option>
+                <option value="M">M</option>
+                <option value="L">L</option>
+                <option value="XL">XL</option>
+                <option value="XXL">XXL</option>
+                <option value="30x32">30x32</option>
+                <option value="32x32">32x32</option>
+                <option value="34x32">34x32</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="color">Color *</label>
+              <input type="text" class="form-control" id="color" th:field="*{color}" placeholder="e.g. Midnight Black, Navy Blue" required>
+            </div>
+          </div>
+
+          <!-- Price & Stock Quantity -->
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="price">Price (₹ INR) *</label>
+              <input type="number" step="0.01" min="0" class="form-control" id="price" th:field="*{price}" placeholder="1999.00" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="quantity">Initial Stock Quantity *</label>
+              <input type="number" min="0" class="form-control" id="quantity" th:field="*{quantity}" placeholder="50" required>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <a th:href="@{/products}" class="btn btn-secondary" id="btn-cancel-product">Cancel</a>
+            <button type="submit" class="btn btn-primary" id="btn-save-product">Save Product</button>
+          </div>
+
+        </form>
+      </div>
+
+    </div>
+  </main>
+
+  <div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

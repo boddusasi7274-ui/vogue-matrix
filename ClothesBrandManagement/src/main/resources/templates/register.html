@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Registration | VogueMatrix</title>
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:2rem;">
+
+  <div class="card form-container" style="max-width:520px;width:100%;border-radius:var(--radius-lg);padding:2.5rem 2.25rem;border:1px solid rgba(6,182,212,0.25);box-shadow:0 15px 35px -10px rgba(6,182,212,0.2);position:relative;">
+
+    <!-- Top Accent Glow Line -->
+    <div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg, #06b6d4, #10b981);border-top-left-radius:var(--radius-lg);border-top-right-radius:var(--radius-lg);"></div>
+
+    <div style="text-align:center;margin-bottom:1.75rem;">
+      <div class="brand-logo" style="justify-content:center;margin-bottom:0.75rem;font-size:1.75rem;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:34px;height:34px;color:#22d3ee;">
+          <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.38-1 1.72V7l8.28 5.52a2 2 0 0 1 .72 2.48l-.5 1A2 2 0 0 1 19.72 17H4.28a2 2 0 0 1-1.78-1l-.5-1a2 2 0 0 1 .72-2.48L11 7V5.72A2 2 0 0 1 12 2z"/>
+        </svg>
+        <span>VogueMatrix</span>
+      </div>
+      <div style="margin-bottom:0.5rem;">
+        <span class="portal-badge-customer">Customer Self-Registration</span>
+      </div>
+      <h2 style="font-size:1.5rem;color:#fff;margin-top:0.5rem;">Create Your Account</h2>
+      <p style="color:var(--text-muted);font-size:0.88rem;margin-top:0.25rem;">
+        Join VogueMatrix to explore luxury fashion, place orders, and track fulfillment.
+      </p>
+    </div>
+
+    <!-- Error Alert Banner -->
+    <div th:if="${errorMessage}" class="login-alert login-alert-error" id="alert-register-error">
+      <span style="font-size:1.15rem;">⚠️</span>
+      <span th:text="${errorMessage}">An account with this email already exists.</span>
+    </div>
+
+    <form th:action="@{/register}" th:object="${user}" method="post" id="form-register">
+
+      <!-- Full Name -->
+      <div class="form-group" style="margin-bottom:1.15rem;">
+        <label class="form-label" for="name">Full Name <span style="color:#f43f5e;">*</span></label>
+        <input type="text" th:field="*{name}" id="name" class="form-control" placeholder="e.g. John Doe" required autofocus />
+      </div>
+
+      <!-- Email / Login ID -->
+      <div class="form-group" style="margin-bottom:1.15rem;">
+        <label class="form-label" for="email">Email / Login ID <span style="color:#f43f5e;">*</span></label>
+        <input type="email" th:field="*{email}" id="email" class="form-control" placeholder="customer@example.com" required />
+      </div>
+
+      <!-- Password -->
+      <div class="form-group" style="margin-bottom:1.15rem;">
+        <label class="form-label" for="password">Password <span style="color:#f43f5e;">*</span></label>
+        <input type="password" th:field="*{password}" id="password" class="form-control" placeholder="Create a strong password" required />
+      </div>
+
+      <!-- Phone Number -->
+      <div class="form-group" style="margin-bottom:1.15rem;">
+        <label class="form-label" for="phone">Phone Number</label>
+        <input type="text" th:field="*{phone}" id="phone" class="form-control" placeholder="+1 (555) 123-4567" />
+      </div>
+
+      <!-- Delivery Address -->
+      <div class="form-group" style="margin-bottom:1.5rem;">
+        <label class="form-label" for="address">Delivery Address</label>
+        <textarea th:field="*{address}" id="address" class="form-control" rows="2" placeholder="Full shipping address (Street, City, State, ZIP)"></textarea>
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" class="btn-customer-signin" id="btn-submit-register">
+        <span>Create Customer Account &rarr;</span>
+      </button>
+
+      <!-- Back to Login Divider & Link -->
+      <div class="portal-divider">
+        <span>ALREADY HAVE AN ACCOUNT?</span>
+      </div>
+
+      <a th:href="@{/login/customer}" class="btn-customer-register" id="btn-back-to-login">
+        &larr; Back to Login
+      </a>
+
+    </form>
+
+  </div>
+
+</body>
+</html>

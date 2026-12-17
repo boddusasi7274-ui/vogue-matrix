@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Place Order | VogueMatrix</title>
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+
+  <div th:replace="~{fragments/navbar :: navbar('orders')}"></div>
+
+  <main class="main-content">
+    <div class="container">
+
+      <div class="page-header" style="justify-content:center;text-align:center;">
+        <div class="page-title-group">
+          <h1>Place New Customer Order</h1>
+          <p>Select your apparel item, desired quantity, and delivery destination to complete your purchase.</p>
+        </div>
+      </div>
+
+      <div class="card form-container">
+        <form th:action="@{/orders/save}" th:object="${order}" method="post" id="form-add-order">
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="customerName">Customer Name / Account *</label>
+              <input type="text" class="form-control" id="customerName" th:field="*{customerName}" placeholder="e.g. Marcus Vance" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="phoneNumber">Contact Phone Number *</label>
+              <input type="tel" class="form-control" id="phoneNumber" th:field="*{phoneNumber}" placeholder="e.g. +1 (555) 000-0000" required>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="productName">Apparel Product *</label>
+              <input th:if="${products == null or products.isEmpty()}" type="text" class="form-control" id="productName" th:field="*{productName}" placeholder="Product Name" required>
+              <select th:if="${products != null and !products.isEmpty()}" class="form-select" id="productNameSelect" th:field="*{productName}" onchange="updatePriceFromProduct()">
+                <option th:each="p : ${products}" 
+                        th:value="${p.productName}" 
+                        th:data-price="${p.price}"
+                        th:text="${p.productName} + ' - ₹' + ${#numbers.formatDecimal(p.price, 1, 'COMMA', 2, 'POINT')} + ' (' + ${p.brand} + ')'">Tech Fleece</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="quantity">Quantity *</label>
+              <input type="number" min="1" class="form-control" id="quantity" th:field="*{quantity}" value="1" required onchange="calculateTotal()" oninput="calculateTotal()">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="price">Total Price (₹ INR) <span style="font-size:0.8rem;color:var(--text-muted);font-weight:normal;">(Auto-Calculated)</span></label>
+              <input type="text" class="form-control" id="price" th:field="*{price}" readonly required placeholder="₹0.00" style="background:rgba(255,255,255,0.05);color:#10b981;font-weight:700;cursor:not-allowed;">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="orderDate">Order Date *</label>
+              <input type="date" class="form-control" id="orderDate" th:field="*{orderDate}" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="deliveryAddress">Shipping / Delivery Address *</label>
+            <textarea class="form-control" id="deliveryAddress" th:field="*{deliveryAddress}" rows="2" placeholder="Full street address, apartment/suite, city, state, zip code..." required></textarea>
+          </div>
+
+          <input type="hidden" th:field="*{status}">
+          <input type="hidden" th:field="*{userEmail}">
+
+          <div class="form-actions">
+            <a th:href="@{/orders}" class="btn btn-secondary" id="btn-cancel-order">Cancel</a>
+            <button type="submit" class="btn btn-primary" id="btn-save-order">Place Order</button>
+          </div>
+
+        </form>
+      </div>
+
+    </div>
+  </main>
+
+  <div th:replace="~{fragments/footer :: footer}"></div>
+
+  <script>
+    // Set default date to today if empty
+    const dateInput = document.getElementById('orderDate');
+    if (dateInput && !dateInput.value) {
+      dateInput.value = new Date().toISOString().split('T')[0];
+    }
+
+    function updatePriceFromProduct() {
+      const select = document.getElementById('productNameSelect');
+      if (!select) return;
+      const selectedOption = select.options[select.selectedIndex];
+      if (selectedOption && selectedOption.dataset.price) {
+        const unitPrice = parseFloat(selectedOption.dataset.price);
+        const qtyInput = document.getElementById('quantity');
+        const qty = qtyInput ? Math.max(1, parseInt(qtyInput.value) || 1) : 1;
+        const total = unitPrice * qty;
+        const priceInput = document.getElementById('price');
+        if (priceInput) {
+          priceInput.value = '₹' + total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+      }
+    }
+
+    function calculateTotal() {
+      updatePriceFromProduct();
+    }
+
+    // Auto-calculate on initial load
+    document.addEventListener('DOMContentLoaded', function() {
+      updatePriceFromProduct();
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Platform | VogueMatrix</title>
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+
+  <div th:replace="~{fragments/navbar :: navbar('about')}"></div>
+
+  <main class="main-content">
+    <div class="container">
+
+      <section class="hero-section" style="padding:2.5rem 0 2rem;margin-bottom:2rem;">
+        <div class="hero-pill">
+          <span>Enterprise Platform</span>
+        </div>
+        <h1 class="hero-title" style="font-size:2.8rem;">
+          About <span>VogueMatrix</span>
+        </h1>
+        <p class="hero-subtitle">
+          Engineered for modern fashion enterprises, apparel retailers, and multi-brand apparel syndicates.
+        </p>
+      </section>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:1.5rem;margin-bottom:2rem;">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><span>🏷️</span> Multi-Brand Syndication</h3>
+          </div>
+          <p style="color:var(--text-muted);font-size:0.92rem;line-height:1.7;">
+            Manage diverse global brands under a single unified portal. Track brand origins, official websites, heritage stories, and active market status seamlessly.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><span>👕</span> Apparel Inventory</h3>
+          </div>
+          <p style="color:var(--text-muted);font-size:0.92rem;line-height:1.7;">
+            Real-time tracking of clothing items across categories, sizes (XS to XXL), color variations, price points, and dynamic inventory warning thresholds.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><span>📦</span> Fulfillment Pipeline</h3>
+          </div>
+          <p style="color:var(--text-muted);font-size:0.92rem;line-height:1.7;">
+            Complete order lifecycle management from PENDING, PROCESSING, and SHIPPED to DELIVERED with instant cancellation capabilities.
+          </p>
+        </div>
+      </div>
+
+      <!-- Platform Core Highlights -->
+      <div class="card" style="margin-bottom:2rem;">
+        <div class="card-header">
+          <h2 class="card-title"><span>⚡</span> Enterprise Platform Capabilities</h2>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:1.5rem;">
+          <div style="padding:1rem;background:rgba(255,255,255,0.03);border-radius:var(--radius-md);">
+            <div style="color:var(--primary);font-weight:700;font-size:0.9rem;margin-bottom:0.25rem;">SYSTEM RELIABILITY</div>
+            <strong style="font-size:1.1rem;color:#fff;">Enterprise Architecture</strong>
+            <p style="color:var(--text-muted);font-size:0.82rem;margin-top:0.25rem;">High-performance, continuous operations</p>
+          </div>
+          <div style="padding:1rem;background:rgba(255,255,255,0.03);border-radius:var(--radius-md);">
+            <div style="color:var(--accent-emerald);font-weight:700;font-size:0.9rem;margin-bottom:0.25rem;">DATA INTEGRITY</div>
+            <strong style="font-size:1.1rem;color:#fff;">Transactional Storage</strong>
+            <p style="color:var(--text-muted);font-size:0.82rem;margin-top:0.25rem;">Real-time sync and audit trails</p>
+          </div>
+          <div style="padding:1rem;background:rgba(255,255,255,0.03);border-radius:var(--radius-md);">
+            <div style="color:var(--accent-purple);font-weight:700;font-size:0.9rem;margin-bottom:0.25rem;">ACCESS CONTROL</div>
+            <strong style="font-size:1.1rem;color:#fff;">Role-Based Security</strong>
+            <p style="color:var(--text-muted);font-size:0.82rem;margin-top:0.25rem;">Granular authorization and user safety</p>
+          </div>
+          <div style="padding:1rem;background:rgba(255,255,255,0.03);border-radius:var(--radius-md);">
+            <div style="color:var(--accent-cyan);font-weight:700;font-size:0.9rem;margin-bottom:0.25rem;">USER EXPERIENCE</div>
+            <strong style="font-size:1.1rem;color:#fff;">Responsive Interface</strong>
+            <p style="color:var(--text-muted);font-size:0.82rem;margin-top:0.25rem;">Modern glassmorphic dashboard design</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

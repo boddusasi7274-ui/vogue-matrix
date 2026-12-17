@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Order &amp; Tracking | VogueMatrix</title>
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+
+  <div th:replace="~{fragments/navbar :: navbar('orders')}"></div>
+
+  <main class="main-content">
+    <div class="container">
+
+      <div class="page-header" style="justify-content:center;text-align:center;">
+        <div class="page-title-group">
+          <h1>Update Order #<span th:text="${order.id}">1</span> &amp; Logistics Tracking</h1>
+          <p>Update fulfillment progression, carrier tracking reference, and shipment milestone notes.</p>
+        </div>
+      </div>
+
+      <div class="card form-container">
+        <form th:action="@{/orders/update/{id}(id=${order.id})}" th:object="${order}" method="post" id="form-edit-order">
+
+          <input type="hidden" th:field="*{id}">
+
+          <!-- Tracking & Status Highlight Box (Admin Controls) -->
+          <div style="background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.25);border-radius:var(--radius-md);padding:1.25rem;margin-bottom:1.5rem;">
+            <div style="font-size:0.95rem;font-weight:700;color:#fff;margin-bottom:1rem;display:flex;align-items:center;gap:0.5rem;">
+              <span>🚚</span> Logistics &amp; Fulfillment Controls
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="status" style="color:var(--primary);font-weight:600;">Fulfillment Status *</label>
+                <select class="form-select" id="status" th:field="*{status}" style="border-color:rgba(99,102,241,0.4);">
+                  <option value="PENDING" th:selected="${order.status == 'PENDING'}">PENDING (Order Placed)</option>
+                  <option value="PROCESSING" th:selected="${order.status == 'PROCESSING'}">PROCESSING (Packaging)</option>
+                  <option value="SHIPPED" th:selected="${order.status == 'SHIPPED'}">SHIPPED (In Transit)</option>
+                  <option value="DELIVERED" th:selected="${order.status == 'DELIVERED'}">DELIVERED (Completed)</option>
+                  <option value="CANCELLED" th:selected="${order.status == 'CANCELLED'}">CANCELLED (Terminated)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="trackingNumber" style="color:var(--primary);font-weight:600;">Tracking Number *</label>
+                <input type="text" class="form-control" id="trackingNumber" th:field="*{trackingNumber}" placeholder="e.g. VM-TRK-1001" required style="font-family:monospace;letter-spacing:0.05em;">
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="trackingNote" style="color:var(--primary);font-weight:600;">Latest Tracking Milestone / Location Note *</label>
+              <input type="text" class="form-control" id="trackingNote" th:field="*{trackingNote}" placeholder="e.g. Departed sorting hub in Chicago, IL" required>
+            </div>
+          </div>
+
+          <!-- Order & Customer Information -->
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="customerName">Customer Name *</label>
+              <input type="text" class="form-control" id="customerName" th:field="*{customerName}" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="phoneNumber">Contact Phone Number *</label>
+              <input type="tel" class="form-control" id="phoneNumber" th:field="*{phoneNumber}" placeholder="e.g. +1 (555) 000-0000" required>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="productName">Apparel Product *</label>
+              <input type="text" class="form-control" id="productName" th:field="*{productName}" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="quantity">Quantity *</label>
+              <input type="number" min="1" class="form-control" id="quantity" th:field="*{quantity}" required>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="price">Total Price (₹ INR) *</label>
+              <input type="number" step="0.01" min="0" class="form-control" id="price" th:field="*{price}" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="orderDate">Order Date *</label>
+              <input type="text" class="form-control" id="orderDate" th:field="*{orderDate}" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="deliveryAddress">Shipping / Delivery Address *</label>
+            <textarea class="form-control" id="deliveryAddress" th:field="*{deliveryAddress}" rows="2" required></textarea>
+          </div>
+
+          <input type="hidden" th:field="*{userEmail}">
+
+          <div class="form-actions">
+            <a th:href="@{/orders}" class="btn btn-secondary" id="btn-cancel-edit-order">Cancel</a>
+            <button type="submit" class="btn btn-primary" id="btn-update-order">Save Tracking &amp; Order</button>
+          </div>
+
+        </form>
+      </div>
+
+    </div>
+  </main>
+
+  <div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

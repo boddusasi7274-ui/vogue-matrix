@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Sign In | VogueMatrix Clothes Brand Management</title>
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:2rem 1rem;">
+
+  <div class="split-login-wrapper">
+
+    <!-- Header Section -->
+    <div class="split-login-header">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:38px;height:38px;color:#818cf8;">
+          <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.38-1 1.72V7l8.28 5.52a2 2 0 0 1 .72 2.48l-.5 1A2 2 0 0 1 19.72 17H4.28a2 2 0 0 1-1.78-1l-.5-1a2 2 0 0 1 .72-2.48L11 7V5.72A2 2 0 0 1 12 2z"/>
+        </svg>
+        <span>VogueMatrix</span>
+      </div>
+      <p>Dual-Portal Authentication &amp; Fashion Management Architecture</p>
+    </div>
+
+    <!-- Alert Banners at Top of login.html -->
+    <div th:if="${param.portalError}" class="login-alert login-alert-error" id="alert-login-portal-error">
+      <span style="font-size:1.2rem;">🚫</span>
+      <span>Access Denied: Your account role is not authorized for the selected portal. Please use the appropriate portal login.</span>
+    </div>
+
+    <div th:if="${param.error}" class="login-alert login-alert-error" id="alert-login-error">
+      <span style="font-size:1.2rem;">⚠️</span>
+      <span>Invalid credentials. Please try again.</span>
+    </div>
+
+    <div th:if="${param.logout}" class="login-alert login-alert-success" id="alert-login-logout">
+      <span style="font-size:1.2rem;">✓</span>
+      <span>You have been logged out safely.</span>
+    </div>
+
+    <div th:if="${param.registered}" class="login-alert login-alert-registered" id="alert-login-registered">
+      <span style="font-size:1.2rem;">🎉</span>
+      <span>Account created successfully! Please sign in via the Customer Portal.</span>
+    </div>
+
+    <!-- Side-by-Side Dual Portal Grid -->
+    <div class="split-portal-grid">
+
+      <!-- ================= Box 1 (Left): Customer Portal ================= -->
+      <div class="portal-card portal-customer">
+        
+        <div>
+          <!-- Header & Badge -->
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+            <div style="display:flex;align-items:center;gap:0.6rem;">
+              <div style="width:40px;height:40px;border-radius:var(--radius-sm);background:rgba(6,182,212,0.15);display:flex;align-items:center;justify-content:center;font-size:1.25rem;">
+                🛍️
+              </div>
+              <h2 style="font-size:1.4rem;color:#fff;font-weight:700;">Customer Portal</h2>
+            </div>
+            <span class="portal-badge-customer">Shopper Access</span>
+          </div>
+
+          <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:1.5rem;line-height:1.5;">
+            Browse luxury apparel catalog, place direct orders, and track fulfillment shipments in real time.
+          </p>
+
+          <!-- Standard Login Form for Customer -->
+          <form th:action="@{/login}" method="post" id="form-login" class="form-login" style="text-align:left;">
+            <input type="hidden" name="loginPortal" value="CUSTOMER" />
+            <input type="hidden" name="portal" value="customer" />
+            
+            <div class="form-group" style="margin-bottom:1.15rem;">
+              <label class="form-label" for="customerUsername">Email / Login ID</label>
+              <input type="text" class="form-control" id="customerUsername" name="username" placeholder="customer@example.com or user" required autofocus>
+            </div>
+
+            <div class="form-group" style="margin-bottom:1.35rem;">
+              <label class="form-label" for="customerPassword">Password</label>
+              <input type="password" class="form-control" id="customerPassword" name="password" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn-customer-signin" id="btn-customer-submit">
+              <span>Sign In as Customer &rarr;</span>
+            </button>
+
+            <!-- Divider -->
+            <div class="portal-divider">
+              <span>NEW CUSTOMER?</span>
+            </div>
+
+            <!-- Registration Link -->
+            <a th:href="@{/register}" class="btn-customer-register" id="btn-register-link">
+              <span>+ New Customer? Register Here</span>
+            </a>
+
+          </form>
+        </div>
+
+        <!-- Customer Demo Hint -->
+        <div class="portal-hint-box" style="margin-top:1.5rem;">
+          <span style="font-weight:500;">Default Demo Customer:</span>
+          <div>
+            <code>user</code> / <code>user123</code>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================= Box 2 (Right): Admin Terminal ================= -->
+      <div class="portal-card portal-admin">
+        
+        <div>
+          <!-- Header & Badge (Shield / Lock Badge) -->
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+            <div style="display:flex;align-items:center;gap:0.6rem;">
+              <div style="width:40px;height:40px;border-radius:var(--radius-sm);background:rgba(99,102,241,0.15);display:flex;align-items:center;justify-content:center;font-size:1.25rem;">
+                🛡️
+              </div>
+              <h2 style="font-size:1.4rem;color:#fff;font-weight:700;">Admin Terminal</h2>
+            </div>
+            <span class="portal-badge-admin">🔒 Administrator Only</span>
+          </div>
+
+          <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:1.5rem;line-height:1.5;">
+            Enterprise control panel for fashion brand curation, product inventory, and customer fulfillment logistics.
+          </p>
+
+          <!-- Standard Login Form for Admin (Strictly NO registration link) -->
+          <form th:action="@{/login}" method="post" id="form-login-admin" class="form-login" style="text-align:left;">
+            <input type="hidden" name="loginPortal" value="ADMIN" />
+            <input type="hidden" name="portal" value="admin" />
+            
+            <div class="form-group" style="margin-bottom:1.15rem;">
+              <label class="form-label" for="adminUsername">Administrator Username</label>
+              <input type="text" class="form-control" id="adminUsername" name="username" placeholder="admin" required>
+            </div>
+
+            <div class="form-group" style="margin-bottom:1.35rem;">
+              <label class="form-label" for="adminPassword">Security Key / Password</label>
+              <input type="password" class="form-control" id="adminPassword" name="password" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn-admin-signin" id="btn-admin-submit">
+              <span>Sign In to Admin Terminal &rarr;</span>
+            </button>
+
+            <!-- Strictly NO registration link or sign-up option in this box -->
+            <div style="margin-top:1.5rem;padding:0.9rem;background:rgba(255,255,255,0.02);border:1px dashed var(--border-subtle);border-radius:var(--radius-sm);text-align:center;">
+              <span style="font-size:0.82rem;color:var(--text-subtle);">
+                Access restricted to authenticated platform administrators. Self-registration is strictly disabled.
+              </span>
+            </div>
+
+          </form>
+        </div>
+
+        <!-- Admin Demo Hint -->
+        <div class="portal-hint-box" style="margin-top:1.5rem;">
+          <span style="font-weight:500;">Default Demo Admin:</span>
+          <div>
+            <code>admin</code> / <code>admin123</code>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</body>
+</html>

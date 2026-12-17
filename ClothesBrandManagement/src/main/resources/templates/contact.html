@@ -1,0 +1,104 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Support | VogueMatrix</title>
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+
+  <div th:replace="~{fragments/navbar :: navbar('contact')}"></div>
+
+  <main class="main-content">
+    <div class="container">
+
+      <div class="page-header" style="justify-content:center;text-align:center;">
+        <div class="page-title-group">
+          <h1>Get In Touch</h1>
+          <p>Have questions about brand onboarding, API integrations, or wholesale fulfillment?</p>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:2.5rem;" class="form-grid">
+        
+        <!-- Contact Information Cards -->
+        <div style="display:flex;flex-direction:column;gap:1.25rem;">
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:1rem;">
+              <div class="stat-icon indigo" style="width:48px;height:48px;font-size:1.3rem;">🏢</div>
+              <div>
+                <h4 style="font-size:1.1rem;color:#fff;">Corporate Headquarters</h4>
+                <p style="color:var(--text-muted);font-size:0.88rem;">100 Fashion Way, Suite 500, New York, NY 10018</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:1rem;">
+              <div class="stat-icon emerald" style="width:48px;height:48px;font-size:1.3rem;">✉️</div>
+              <div>
+                <h4 style="font-size:1.1rem;color:#fff;">Support & Partnerships</h4>
+                <p style="color:var(--text-muted);font-size:0.88rem;">support@voguematrix.fashion | info@clothesbrand.com</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:1rem;">
+              <div class="stat-icon amber" style="width:48px;height:48px;font-size:1.3rem;">📞</div>
+              <div>
+                <h4 style="font-size:1.1rem;color:#fff;">Direct Phone Lines</h4>
+                <p style="color:var(--text-muted);font-size:0.88rem;">+1 (800) 555-FASHION | Mon-Fri 9:00 AM - 6:00 PM EST</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact Form -->
+        <div class="card">
+          <h3 style="font-size:1.3rem;margin-bottom:1rem;color:#fff;">Send Inquiry</h3>
+          <form onsubmit="event.preventDefault(); document.getElementById('contact-alert').style.display = 'block';">
+            
+            <div class="form-group">
+              <label class="form-label" for="c-name">Your Name</label>
+              <input type="text" class="form-control" id="c-name" placeholder="Alex Morgan" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="c-email">Business Email</label>
+              <input type="email" class="form-control" id="c-email" placeholder="alex@company.com" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="c-subject">Subject</label>
+              <select class="form-select" id="c-subject">
+                <option>Brand Partnership Inquiry</option>
+                <option>Bulk Order & Fulfillment Question</option>
+                <option>Technical Support</option>
+                <option>General Feedback</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="c-msg">Message</label>
+              <textarea class="form-control" id="c-msg" rows="4" placeholder="How can our management team assist you?" required></textarea>
+            </div>
+
+            <div id="contact-alert" style="display:none;padding:0.75rem 1rem;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);border-radius:var(--radius-md);color:#34d399;margin-bottom:1rem;font-size:0.9rem;">
+              Thank you! Your message has been transmitted to our operations team.
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;">Transmit Message</button>
+          </form>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>
